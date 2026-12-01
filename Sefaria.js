@@ -8,6 +8,7 @@
     let paragraphMarkersVisible = false;
     let lastFetchedRef = "";
     let lastSefariaData = null;
+    let lastEditorLines = [];
 
     // JSON display/export mode ("normalized" or "raw") and dirty-mark state.
     let jsonDisplayMode = "normalized";
@@ -84,6 +85,7 @@
       }
       updateSaveJsonButtonState();
       rebuildJsonFromEditor();
+      buildDownloadDocument(lastEditorLines);
     }
 
     function isSaveJsonBlocked() {
@@ -92,21 +94,25 @@
       return false;
     }
 
-    function updateSaveJsonButtonState() {
-      if (!saveJsonBtn) return;
-      const blocked = isSaveJsonBlocked();
-      saveJsonBtn.disabled = blocked;
+ function updateSaveJsonButtonState() {
+  if (!saveJsonBtn) return;
+  const blocked = isSaveJsonBlocked();
+  saveJsonBtn.disabled = false;
+  saveJsonBtn.dataset.blocked = blocked ? "true" : "false";
+  saveJsonBtn.style.opacity = blocked ? "0.55" : "";
+  saveJsonBtn.style.cursor = blocked ? "not-allowed" : "";
 
-      if (selectedTropeType === "dual") {
-        saveJsonBtn.title =
-          "Save JSON is disabled in Dual trope mode. Use Copy JSON or select Lower / Upper trope.";
-      } else if (jsonDisplayMode === "raw" && hasDirtySourceMarks) {
-        saveJsonBtn.title =
-          "Save JSON is disabled in Raw mode because this passage contains unsubstituted non-standard trope marks. Switch to Normalized mode to export.";
-      } else {
-        saveJsonBtn.title = "";
-      }
-    }
+  if (selectedTropeType === "dual") {
+    saveJsonBtn.title =
+      "Export blocked because Dual trope mode is selected (incompatible with single-melody playback).";
+  } else if (jsonDisplayMode === "raw" && hasDirtySourceMarks) {
+    saveJsonBtn.title =
+      "Export blocked because Raw mode is selected and this passage contains unsubstituted non-standard trope marks (Dehi, Geresh Muqdam, Tsinnorit).";
+  } else {
+    saveJsonBtn.title = "";
+  }
+}
+
 
     if (jsonModeNormalizedCheckbox && jsonModeRawCheckbox) {
       jsonModeNormalizedCheckbox.addEventListener("change", function () {
@@ -485,6 +491,7 @@ function clearAudioSelectionState() {
   currentLyricsJson = { title: "", lines: [] };
   lastFetchedRef = "";
   lastSefariaData = null;
+  lastEditorLines = [];
   hasDirtySourceMarks = false;
   updateSaveJsonButtonState();
 
@@ -831,6 +838,7 @@ function normalizeSefariaToEditorLines(requestedRef, data) {
       lineName: lineName,
       sourceVerseNumber: sourceVerseNumber,
       displayHebrew: cleanHebrew,
+      normalizedDisplayHebrew: normalizeLookalikeTropeToken(cleanHebrew),
       tainted: tropeAnomalies.length > 0,
       tropeAnomalies: tropeAnomalies,
       words: tokens.map(function (tokenObj) {
@@ -1034,6 +1042,7 @@ function flattenSefariaText(rawText) {
       return /[\u0591-\u05C7\u05D0-\u05EA\uFB2A\uFB2B\uFB35\uFB4B]/.test(char);
     }
     function renderEditorLines(lines) {
+     lastEditorLines = Array.isArray(lines) ? lines : [];
       const lineEditor = document.getElementById("lineEditor");
       lineEditor.innerHTML = "";
 
@@ -1704,7 +1713,12 @@ function flattenSefariaText(rawText) {
 //here
 function buildDownloadDocument(lines) {
   const docDiv = document.getElementById("downloadDocument");
+  if (!docDiv) return;
   docDiv.innerHTML = "";
+  if (!Array.isArray(lines) || !lines.length) return;
+
+  const useRaw = jsonDisplayMode === "raw";
+  const modeLabel = useRaw ? "Raw Source Text" : "Normalized Text";
 
   const title = document.createElement("div");
   title.textContent = titleInput.value.trim() || buildSelectedRef();
@@ -1712,21 +1726,31 @@ function buildDownloadDocument(lines) {
   title.style.fontSize = "24px";
   title.style.fontWeight = "bold";
   title.style.textAlign = "center";
-  title.style.marginBottom = "24px";
-
+  title.style.marginBottom = "12px";
   docDiv.appendChild(title);
-const attribution = document.createElement("div");
-attribution.textContent =
-  lastSefariaData
-    ? getSourceAttributionText(lastSefariaData, lastFetchedRef)
-    : document.getElementById("sourceAttribution").textContent;
-attribution.style.fontFamily = "Arial, sans-serif";
-attribution.style.fontSize = "13px";
-attribution.style.textAlign = "center";
-attribution.style.marginBottom = "22px";
-attribution.style.color = "#555";
 
-docDiv.appendChild(attribution);
+  const attribution = document.createElement("div");
+  attribution.textContent =
+    lastSefariaData
+      ? getSourceAttributionText(lastSefariaData, lastFetchedRef)
+      : document.getElementById("sourceAttribution").textContent;
+  attribution.style.fontFamily = "Arial, sans-serif";
+  attribution.style.fontSize = "13px";
+  attribution.style.textAlign = "center";
+  attribution.style.marginBottom = "6px";
+  attribution.style.color = "#555";
+  docDiv.appendChild(attribution);
+
+  const modeSubtitle = document.createElement("div");
+  modeSubtitle.textContent = modeLabel;
+  modeSubtitle.style.fontFamily = "Arial, sans-serif";
+  modeSubtitle.style.fontSize = "12px";
+  modeSubtitle.style.fontStyle = "italic";
+  modeSubtitle.style.textAlign = "center";
+  modeSubtitle.style.marginBottom = "22px";
+  modeSubtitle.style.color = "#555";
+  docDiv.appendChild(modeSubtitle);
+
   const table = document.createElement("table");
   table.style.width = "100%";
   table.style.borderCollapse = "collapse";
@@ -1737,8 +1761,7 @@ docDiv.appendChild(attribution);
     const tr = document.createElement("tr");
 
     const verseTd = document.createElement("td");
-    verseTd.textContent =
-      String(lineData.sourceVerseNumber).padStart(2, "0") + ":";
+    verseTd.textContent = String(lineData.sourceVerseNumber).padStart(2, "0") + ":";
     verseTd.style.width = "70px";
     verseTd.style.direction = "ltr";
     verseTd.style.unicodeBidi = "isolate";
@@ -1751,13 +1774,13 @@ docDiv.appendChild(attribution);
     verseTd.style.paddingTop = "0px";
     verseTd.style.paddingBottom = "6px";
     verseTd.style.paddingLeft = "24px";
-
-    /* Optical alignment adjustment */
     verseTd.style.position = "relative";
     verseTd.style.top = "5px";
 
     const hebrewTd = document.createElement("td");
-    hebrewTd.textContent = lineData.displayHebrew;
+    hebrewTd.textContent = useRaw
+      ? lineData.displayHebrew
+      : (lineData.normalizedDisplayHebrew || lineData.displayHebrew);
     hebrewTd.style.verticalAlign = "top";
     hebrewTd.style.direction = "rtl";
     hebrewTd.style.textAlign = "right";
@@ -1769,13 +1792,12 @@ docDiv.appendChild(attribution);
 
     tr.appendChild(verseTd);
     tr.appendChild(hebrewTd);
-
     table.appendChild(tr);
   });
 
   docDiv.appendChild(table);
 }
-
+//here
 // Prefer a locally hosted browser bundle. Fall back to two public CDNs.
 // To make downloads independent of CDNs, host the docx v8.5.0 browser
 // bundle at ./vendor/docx.umd.js alongside Sefaria.js.
@@ -1882,6 +1904,10 @@ function getDocumentOutputData() {
   const safeName = title.replace(/[\\/:*?"<>|]/g, "_");
   const attributionText =
     docDiv && docDiv.children[1] ? docDiv.children[1].textContent || "" : "";
+  const modeLabel =
+    docDiv && docDiv.children[2]
+      ? docDiv.children[2].textContent || ""
+      : (jsonDisplayMode === "raw" ? "Raw Source Text" : "Normalized Text");
 
   const verses = [];
   if (docDiv) {
@@ -1896,23 +1922,37 @@ function getDocumentOutputData() {
     });
   }
 
-  return { title: title, safeName: safeName, attributionText: attributionText, verses: verses };
+  return {
+    title: title,
+    safeName: safeName,
+    attributionText: attributionText,
+    modeLabel: modeLabel,
+    verses: verses
+  };
 }
 
 function makeDocxHeadingChildren(d, data) {
   return [
     new d.Paragraph({
       alignment: d.AlignmentType.CENTER,
-      spacing: { after: 240 },
+      spacing: { after: 120 },
       children: [new d.TextRun({
         text: data.title, font: "Arial", size: 36, bold: true, rightToLeft: false
       })]
     }),
     new d.Paragraph({
       alignment: d.AlignmentType.CENTER,
-      spacing: { after: 240 },
+      spacing: { after: 80 },
       children: [new d.TextRun({
         text: data.attributionText, font: "Arial", size: 20,
+        color: "555555", rightToLeft: false
+      })]
+    }),
+    new d.Paragraph({
+      alignment: d.AlignmentType.CENTER,
+      spacing: { after: 240 },
+      children: [new d.TextRun({
+        text: data.modeLabel, font: "Arial", size: 18, italics: true,
         color: "555555", rightToLeft: false
       })]
     }),
@@ -1920,7 +1960,6 @@ function makeDocxHeadingChildren(d, data) {
     new d.Paragraph({ spacing: { after: 0 }, children: [] })
   ];
 }
-
 function getDocxStyles() {
   return {
     paragraphStyles: [
@@ -2029,9 +2068,20 @@ async function createFullParagraphDocxBlob(d, data, blockText = false) {
 }
 
 function createLineByLineText(data) {
-  return data.verses.map(function(verse) {
+  const headerLines = [
+    data.title,
+    data.attributionText,
+    data.modeLabel,
+    ""
+  ].filter(function(line, index) {
+    return index === 3 || Boolean(line);
+  });
+
+  const bodyLines = data.verses.map(function(verse) {
     return verse.number + ":\t" + verse.hebrew;
-  }).join("\r\n");
+  });
+
+  return headerLines.concat(bodyLines).join("\r\n");
 }
 
 async function makeStoredZipFromEntries(entries) {
