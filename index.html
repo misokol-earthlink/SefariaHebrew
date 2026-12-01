@@ -643,7 +643,15 @@
 <div id="sourceAttribution" class="small-note"></div>
 <div id="lineEditor"></div>
 
-  <div class="section-title">Lyrics JSON</div>
+  <div style="display: flex; align-items: center; gap: 16px;">
+    <div class="section-title" style="margin: 0;">Lyrics JSON</div>
+    <label style="display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: normal; cursor: pointer;">
+      <input type="checkbox" id="jsonModeNormalized" checked> Normalized
+    </label>
+    <label style="display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: normal; cursor: pointer;">
+      <input type="checkbox" id="jsonModeRaw"> Raw
+    </label>
+  </div>
   <pre id="jsonOutput">{}</pre>
   <div id="downloadDocument" style="display:none;"></div>
   <script src="PT.js?v=20261008SWFS"></script>
