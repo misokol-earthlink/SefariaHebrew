@@ -678,7 +678,7 @@ function buildSefariaUrl(ref) {
     const chapterRef = parsed.book + " " + parsed.chapter;
 
     const baseUrl =
-      "https://sefaria.org" +
+      "https://www.sefaria.org" + "/api/v3/texts/" +
       encodeURIComponent(chapterRef);
 
     const params = new URLSearchParams();
@@ -702,6 +702,24 @@ function buildSefariaUrl(ref) {
 
     return baseUrl + "?" + params.toString();
   }
+
+  const encodedRef = encodeURIComponent(ref);
+  const baseUrl =
+    "https://www.sefaria.org" + "/api/v3/texts/" +
+    encodedRef;
+
+  const params = new URLSearchParams();
+  params.set("return_format", "text_only");
+
+  if (selectedTropeType === "upper") {
+    params.set(
+      "version",
+      "hebrew|Wikisource -- Upper Accents"
+    );
+  }
+
+  return baseUrl + "?" + params.toString();
+}
 
   const encodedRef = encodeURIComponent(ref);
   const baseUrl =
@@ -1783,11 +1801,12 @@ let docxLibraryPromise = null;
 function loadDocxLibrary() {
   if (window.docx && window.docx.Packer) return Promise.resolve(window.docx);
   if (!docxLibraryPromise) {
-    const sources = [
+      const sources = [
       "./vendor/docx.umd.js",
-      "https://jsdelivr.net",
-      "https://unpkg.com"
+      "https://jsdelivr.net" + "/npm/docx@8.5.0/build/index.umd.js",
+      "https://unpkg.com" + "/docx@8.5.0/build/index.umd.js"
     ];
+
     docxLibraryPromise = new Promise(function(resolve, reject) {
       function trySource(index) {
         if (index >= sources.length) {
