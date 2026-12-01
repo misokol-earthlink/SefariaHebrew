@@ -721,24 +721,6 @@ function buildSefariaUrl(ref) {
   return baseUrl + "?" + params.toString();
 }
 
-  const encodedRef = encodeURIComponent(ref);
-  const baseUrl =
-    "https://sefaria.org" +
-    encodedRef;
-
-  const params = new URLSearchParams();
-  params.set("return_format", "text_only");
-
-  if (selectedTropeType === "upper") {
-    params.set(
-      "version",
-      "hebrew|Wikisource -- Upper Accents"
-    );
-  }
-
-  return baseUrl + "?" + params.toString();
-}
-
 function restrictSpecialLowerDualTropeResponseToRequestedRange(data, parsed, requestedRef) {
   const bounds = getDualTropeBounds(parsed);
   if (!bounds) return;
