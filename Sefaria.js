@@ -1381,9 +1381,12 @@ function flattenSefariaText(rawText) {
 
     // Explicit musical recovery for a known Sefaria source anomaly.
     // The Hebrew source itself is NOT changed; this affects trope analysis only.
-    const TROPE_ANALYSIS_RECOVERIES = {
-      "\u05AD": { name: "Tipchah", recoveredFrom: "Dehi" }
-    };
+   const TROPE_ANALYSIS_RECOVERIES = {
+  "\u05AD": { targetMark: "\u0596", name: "Tipchah", recoveredFrom: "Dehi" },
+  "\u059D": { targetMark: "\u059C", name: "Geresh",  recoveredFrom: "Geresh Muqdam" },
+  "\u0598": { targetMark: "\u05AE", name: "Zarka",   recoveredFrom: "Tsinnorit" }
+};
+
 
     /*
       Word-based trope extraction pipeline
@@ -1467,9 +1470,10 @@ function flattenSefariaText(rawText) {
         let name = TROPE_MARK_NAMES[mark] || (recovery ? recovery.name : null);
         let recoveredFrom = recovery ? recovery.recoveredFrom : null;
 
-        if (recovery) {
-          analysisMark = "\u0596"; // known Dehi -> Tipchah recovery
-        }
+       if (recovery) {
+         analysisMark = recovery.targetMark;
+         }
+
 
         if (!name) continue;
 
