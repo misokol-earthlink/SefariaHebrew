@@ -1115,8 +1115,14 @@ function flattenSefariaText(rawText) {
     token = token.replace(/^\u05BE+|\u05BE+$/g, "");
 
     if (token && hasHebrewLetter.test(token)) {
+      token = token
+        .replace(/\u05AD/g, "\u0596") // Dehi -> Tipchah
+        .replace(/\u059D/g, "\u059C") // Geresh Muqdam -> Geresh
+        .replace(/\u0598/g, "\u05AE"); // Tsinnorit -> Zarka
+      token = normalizeSefariaHebrewLetters(token);
       tokens.push(token);
     }
+
   });
 
   return tokens;
