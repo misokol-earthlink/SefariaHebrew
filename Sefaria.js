@@ -740,7 +740,6 @@ function reviewSefariaTropeUnicode(hebrewText, lineName) {
 
   source.split(/\s+/).forEach(function(word) {
   Array.from(word).forEach(function(char) {
-    if (char === "\u0598" && word.includes("\u05AE")) return;
     const cp = char.codePointAt(0);
     if (cp < 0x0591 || cp > 0x05AF) return;
     if (STANDARD_TORAH_TROPE_MARKS.has(char)) return;
