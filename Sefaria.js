@@ -543,11 +543,11 @@ window.SefariaPT = Object.assign(window.SefariaPT || {}, {
   clearAudioSelectionState: clearAudioSelectionState
 });
 
-async function fetchSelectedTorahText() {
+async function fetchSelectedTorahText(event) {
   setLoadedTextSource("standard", "");
   updateGeneratedRefDisplay(false);
   titleInput.value = buildSelectedRef();
-  await fetchSefariaText(buildSelectedRef());
+  await fetchSefariaText(buildSelectedRef(), Boolean(event && event.ctrlKey));
 }
 
 async function fetchManualRef() {
@@ -562,7 +562,7 @@ async function fetchManualRef() {
 }
 
 // here
- async function fetchSefariaText(ref) {
+ async function fetchSefariaText(ref, useAlternate = false) {
   const status = document.getElementById("status");
   const lineEditor = document.getElementById("lineEditor");
   const jsonOutput = document.getElementById("jsonOutput");
@@ -582,7 +582,7 @@ async function fetchManualRef() {
   jsonOutput.textContent = "{}";
 
   try {
-    const url = buildSefariaUrl(ref);
+    const url = buildSefariaUrl(ref, useAlternate);
 
     console.log("FETCH URL:", url);
     status.textContent = "Fetching: " + url;
@@ -635,7 +635,7 @@ if (responseHasNoText(data)) {
 
     const lines = normalizeSefariaToEditorLines(ref, data);
     hasDirtySourceMarks = lines.some(function (lineData) {
-      return lineData.tainted === true;
+      return lineData.tainted === true || /[\u0598\u059D\u05AD]/.test(lineData.displayHebrew);
     });
     updateSaveJsonButtonState();
 
@@ -672,60 +672,20 @@ function getTropeStatusText(parsedRef) {
 
   return "Using standard source.";
 }
-function buildSefariaUrl(ref) {
+function buildSefariaUrl(ref, useAlternate = false) {
   const parsed = parseSimpleTorahRef(ref);
-
-  /*
-    Special handling only for the Exodus 20 / Deuteronomy 5 dual-trope section.
-    All three choices (Upper / Lower / Dual) fetch the chapter
-    and post-process the requested verse range.
-  */
-  if (parsed && isEntirelyInsideDualTropeDomain(parsed)) {
-
-    const chapterRef = parsed.book + " " + parsed.chapter;
-
-    const baseUrl =
-      "https://www.sefaria.org" + "/api/v3/texts/" +
-      encodeURIComponent(chapterRef);
-
-    const params = new URLSearchParams();
-    params.set("return_format", "text_only");
-
-    if (selectedTropeType === "upper") {
-
-      params.set(
-        "version",
-        "hebrew|Wikisource -- Upper Accents"
-      );
-
-    } else if (selectedTropeType === "lower") {
-
-      params.set(
-        "version",
-        "hebrew|Wikisource_--_Lower_Accents"
-      );
-
-    }
-
-    return baseUrl + "?" + params.toString();
+  const special = parsed && isEntirelyInsideDualTropeDomain(parsed);
+  const requestRef = special ? parsed.book + " " + parsed.chapter : ref;
+  let version = useAlternate ? "Tanach with Ta'amei Hamikra" : "Miqra according to the Masorah";
+  if (special && selectedTropeType === "upper") {
+    version = "Wikisource -- Upper Accents";
+  } else if (special && selectedTropeType === "lower") {
+    version = "Wikisource -- Lower Accents";
   }
-
-  const encodedRef = encodeURIComponent(ref);
-  const baseUrl =
-    "https://www.sefaria.org" + "/api/v3/texts/" +
-    encodedRef;
-
   const params = new URLSearchParams();
   params.set("return_format", "text_only");
-
-  if (selectedTropeType === "upper") {
-    params.set(
-      "version",
-      "hebrew|Wikisource -- Upper Accents"
-    );
-  }
-
-  return baseUrl + "?" + params.toString();
+  params.set("version", "hebrew|" + version);
+  return "https://www.sefaria.org/api/v3/texts/" + encodeURIComponent(requestRef) + "?" + params.toString();
 }
 
 function restrictSpecialLowerDualTropeResponseToRequestedRange(data, parsed, requestedRef) {
@@ -778,7 +738,9 @@ function reviewSefariaTropeUnicode(hebrewText, lineName) {
   const seen = new Set();
   const source = String(hebrewText || "").normalize("NFD");
 
-  Array.from(source).forEach(function(char) {
+  source.split(/\s+/).forEach(function(word) {
+  Array.from(word).forEach(function(char) {
+    if (char === "\u0598" && word.includes("\u05AE")) return;
     const cp = char.codePointAt(0);
     if (cp < 0x0591 || cp > 0x05AF) return;
     if (STANDARD_TORAH_TROPE_MARKS.has(char)) return;
@@ -796,6 +758,7 @@ function reviewSefariaTropeUnicode(hebrewText, lineName) {
     );
   });
 
+  });
   return anomalies;
 }
 
@@ -1088,7 +1051,7 @@ function flattenSefariaText(rawText) {
 
           const hebrew = document.createElement("div");
           hebrew.className = "word-hebrew";
-          hebrew.textContent = wordData.hebrew;
+          hebrew.textContent = wordData.rawHebrew || wordData.hebrew;
 
           const translit = document.createElement("input");
           translit.className = "word-translit";
@@ -1210,7 +1173,7 @@ function flattenSefariaText(rawText) {
       if (lastFetchedRef && lastSefariaData) {
         const lines = normalizeSefariaToEditorLines(lastFetchedRef, lastSefariaData);
         hasDirtySourceMarks = lines.some(function (lineData) {
-          return lineData.tainted === true;
+          return lineData.tainted === true || /[\u0598\u059D\u05AD]/.test(lineData.displayHebrew);
         });
         updateSaveJsonButtonState();
 
@@ -2262,7 +2225,7 @@ function getSourceAttributionText(data, requestedRef) {
     versionSource = data.versionSource || "";
   }
 
-  let sourceName = versionTitle || "Default Hebrew text";
+  let sourceName = versionTitle || "Hebrew edition not identified in response";
 
   if (versionSource.includes("he.wikisource.org")) {
     sourceName = sourceName

@@ -655,7 +655,7 @@
   <pre id="jsonOutput">{}</pre>
   <div id="downloadDocument" style="display:none;"></div>
   <script src="PT.js?v=20261008SWFS"></script>
-  <script src="Sefaria.js?v=20261117B"></script>
+  <script src="Sefaria.js?v=20261206A"></script>
 </div>
 
   <!-- Output Documents modal. Download behavior will be implemented in Sefaria.js. -->
@@ -850,49 +850,34 @@
 
     <h3 id="licenseInformationTitle"
         style="margin-top:0; color:#111; border-bottom:1px solid #ccc; padding-bottom:8px;">
-      Audio Attribution &amp; Licensing
+      Text and Audio Attribution &amp; Licensing
     </h3>
 
-    <p style="margin-top:12px; margin-bottom:12px;">
-      <strong>Temple Sinai, Sharon, MA:</strong>
-      High Holiday trope audio selections are provided through the public
-      High Holy Day readings made available by Temple Sinai of Sharon,
-      Massachusetts. Audio playback is opened directly from the synagogue's
-      website; the recordings are not copied, stored, modified, or redistributed
-      by this application.
-      <a href="https://www.temple-sinai.com/worship-music/high-holy-days/high-holy-day-readings"
-         target="_blank" rel="noopener">Temple Sinai High Holy Day Readings</a>.
+    <p><strong>PocketTorah:</strong> Torah chanting audio and associated metadata are
+      provided by the PocketTorah project, created by Russel Neiss and Rabbi Charlie Schwartz.
+      Playback uses direct PocketTorah links and playback functions, analogous to the aliyah
+      listening links on Sefaria. PocketTorah materials are used under the
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0 International License</a>.
     </p>
-
-    <p style="margin-top:18px; margin-bottom:12px;">
-      <strong>Congregation Beth Shalom, Arlington, TX:</strong>
-      High Holiday trope audio selections are sourced from the synagogue's
-      publicly available High Holiday Torah cantillation recordings. Audio is
-      played through a filtered in-application audio player using defined timing
-      segments to omit spoken commentary and provide the Torah chanting portions
-      of the recordings.
-      <a href="https://www.bethshalom.org/high-holidays-torah-cantillation.html"
-         target="_blank" rel="noopener">Congregation Beth Shalom High Holiday Torah Cantillation</a>.
-    </p>
-
-    <p style="margin-top:18px; margin-bottom:12px;">
-      <strong>Stephen Wise Free Synagogue (NYC):</strong>
-      High Holiday Torah chanting recordings are accessed through publicly available
-      SoundCloud links provided by Stephen Wise Free Synagogue. Aliyah playback
-      results from sequential playback of SoundCloud links to the individual verse
-      recordings comprising the selected aliyah.
-    </p>
-
-    <p style="margin-top:18px; margin-bottom:12px;">
-      <strong>PocketTorah:</strong>
-      Portions of this application utilize Torah chanting audio recordings
-      and associated timing and Torah-text metadata from the PocketTorah
-      project, created by Russel Neiss and Rabbi Charlie Schwartz.
-      PocketTorah materials are used under the terms of the
-      <a href="https://creativecommons.org/licenses/by-sa/4.0/"
-         target="_blank" rel="noopener">Creative Commons Attribution-ShareAlike
-      4.0 International License (CC BY-SA 4.0)</a>.
-    </p>
+    <p><strong>Sefaria — Hebrew text:</strong> Hebrew texts are retrieved through the
+      <a href="https://www.sefaria.org/" target="_blank" rel="noopener">Sefaria</a> API.
+      The source edition is identified above the retrieved text. Rights and licenses are
+      specific to each edition, not to the API as a whole.</p>
+    <p><strong>Miqra according to the Masorah (MAM):</strong>
+      <a href="https://en.wikisource.org/wiki/User:Dovi/Miqra_according_to_the_Masorah" target="_blank" rel="noopener">Edition and editorial documentation</a>.
+      Sefaria identifies this edition as Creative Commons Attribution-ShareAlike (CC BY-SA).
+      MAM adds stress-helper accents for certain prepositive and postpositive tropes.</p>
+    <p><strong>Wikisource — Upper and Lower Accents:</strong> Separate Decalogue editions,
+      identified by Sefaria as CC BY-SA. See the
+      <a href="https://he.wikisource.org/wiki/שמות_כ/טעמים" target="_blank" rel="noopener">Exodus</a> and
+      <a href="https://he.wikisource.org/wiki/דברים_ה/טעמים" target="_blank" rel="noopener">Deuteronomy</a> source pages.</p>
+    <p><strong>Tanach with Ta'amei Hamikra:</strong> Identified by Sefaria as Public Domain;
+      source: <a href="https://www.tanach.us/" target="_blank" rel="noopener">Unicode/XML Westminster Leningrad Codex</a>.</p>
+    <p>Normalized exports may substitute Unicode accent characters and include generated
+      transliteration and trope data. When redistributing text or adaptations, retain the
+      applicable source attribution and comply with the edition's license, including
+      ShareAlike where applicable. See <a href="https://www.sefaria.org/terms" target="_blank" rel="noopener">Sefaria's terms</a>
+      and the source edition's licensing information.</p>
 
     <div style="text-align:center; margin-top:20px;">
       <button id="licenseInformationClose" type="button"
@@ -932,8 +917,7 @@
       using High Holiday trope. To provide such playback, recorded Torah portions
       are accessed from public recordings provided by Temple Sinai of Sharon, MA,
       Congregation Beth Shalom of Arlington, TX, and Stephen Wise Free Synagogue
-      (NYC). Source attribution and links are provided in License Information at
-      the top of the main web page.
+      (NYC). These High Holiday recordings are separate from PocketTorah.
     </p>
 
     <p style="margin-top:12px; margin-bottom:12px;">
